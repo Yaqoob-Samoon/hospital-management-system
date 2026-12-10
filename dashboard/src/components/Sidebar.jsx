@@ -14,16 +14,19 @@ import { useNavigate } from "react-router-dom";
 const Sidebar = () => {
   const [show, setShow] = useState(false);
 
-  const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const { isAuthenticated, setIsAuthenticated, admin, setAdmin } = useContext(Context);
+
+  const isDoctor = admin?.role === "Doctor";
 
   const handleLogout = async () => {
     await axios
-      .get("http://localhost:4000/api/v1/user/admin/logout", {
+      .get(`http://localhost:4000/api/v1/user/${isDoctor ? "doctor" : "admin"}/logout`, {
         withCredentials: true,
       })
       .then((res) => {
         toast.success(res.data.message);
         setIsAuthenticated(false);
+        setAdmin({});
       })
       .catch((err) => {
         toast.error(err.response.data.message);
@@ -61,10 +64,14 @@ const Sidebar = () => {
       >
         <div className="links">
           <TiHome onClick={gotoHomePage} />
-          <FaUserDoctor onClick={gotoDoctorsPage} />
-          <MdAddModerator onClick={gotoAddNewAdmin} />
-          <IoPersonAddSharp onClick={gotoAddNewDoctor} />
-          <AiFillMessage onClick={gotoMessagesPage} />
+          {!isDoctor && (
+            <>
+              <FaUserDoctor onClick={gotoDoctorsPage} />
+              <MdAddModerator onClick={gotoAddNewAdmin} />
+              <IoPersonAddSharp onClick={gotoAddNewDoctor} />
+              <AiFillMessage onClick={gotoMessagesPage} />
+            </>
+          )}
           <RiLogoutBoxFill onClick={handleLogout} />
         </div>
       </nav>
