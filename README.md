@@ -1,108 +1,99 @@
-🏥 ZeeCare - Hospital Management System (MERN Stack)
+# ZeeCare: Hospital Management System
 
-A comprehensive, full-stack Hospital Management System designed to streamline healthcare operations. This application provides a secure, role-based ecosystem with separate dashboards for Administrators, Doctors, and Patients to manage appointments, schedules, and medical data seamlessly.
+A MERN app with a website where patients book appointments, and a staff dashboard for admins and doctors.
 
-🚀 Key Features
+I started from a MERN tutorial project and then extended it. My additions are listed below.
 
-🔐 Secure Authentication: Robust user authentication and login logic utilizing JSON Web Tokens (JWT), secure HTTP-only cookies, and Bcrypt password encryption.
+## What I added
 
-👥 Role-Based Access Control (RBAC): Three distinct, protected dashboards:
+- **Time slots that can't be double-booked.** Patients pick a free 30-minute slot. A unique partial index in MongoDB rejects a second booking for the same doctor and time, even if two patients click at the same moment. Rejecting an appointment frees its slot.
+- **Doctor portal.** Doctors log in to see only their own accepted appointments, split into today, upcoming and past, and mark visits as completed.
+- **Real dashboard numbers** in place of hard-coded ones.
+- **Security fixes.** Public sign-up can only create patients, and the public doctor list no longer exposes NIC, phone or email.
 
-Admin Panel: Track patient appointments, manage doctor schedules in real-time, and add new staff.
+| Booking a time slot | Doctor portal |
+| --- | --- |
+| ![Appointment form with free time slots](docs/booking.png) | ![Doctor portal showing today's patients](docs/doctor-portal.png) |
 
-Doctor Panel: View assigned appointments and manage patient interactions.
+| Patient website | Admin dashboard |
+| --- | --- |
+| ![Patient website home page](docs/patient-site.png) | ![Admin dashboard with appointments](docs/admin-dashboard.png) |
 
-Patient Interface: Browse hospital departments, view doctors, and book appointments securely.
+Screenshots use sample data.
 
-📅 Appointment Management: Real-time tracking and scheduling system for patient bookings.
+## Features
 
-☁️ Cloud Integration: Integrated with the Cloudinary API to efficiently handle user profile image uploads and securely store medical-related media.
+**Patients**
+- Register, log in and book a free time slot with a doctor
+- Send a message to the hospital
 
-⚡ Modern Frontend: Built with React and Vite for a fast, responsive user interface.
+**Admins**
+- View all appointments and accept or reject them
+- Add doctors, with photo upload to Cloudinary, and other admins
+- Read patient messages
 
-🛠️ Tech Stack
+**Doctors**
+- See their own schedule and mark visits as completed
 
-Frontend:
+**Security**
+- JWTs in HTTP-only cookies, with a separate cookie for each role
+- Passwords hashed with bcrypt
+- Role checks on every protected route
 
-React.js (Vite)
+## Tech stack
 
-JavaScript (ES6+)
+React, Vite, Axios · Node.js, Express · MongoDB, Mongoose · Cloudinary
 
-HTML5 & CSS3
+## Run it
 
-Axios (Network Requests)
+You need Node.js and MongoDB. Use three terminals, and start the frontend before the dashboard so the ports match.
 
-Backend:
-
-Node.js
-
-Express.js
-
-RESTful API Architecture
-
-JWT (Authentication)
-
-Cloudinary (Image Hosting)
-
-Database:
-
-MongoDB
-
-Mongoose (ODM)
-
-💻 Installation & Setup
-
-1. Clone the repository
-
-git clone https://github.com/Yaqoob-Samoon/hospital-management-system.git
-cd hospital-management-system
-
-
-2. Environment Variables
-
-You will need to create a .env file in the root of the backend directory with the following variables:
-
-PORT=4000
-MONGO_URI=your_mongodb_connection_string
-FRONTEND_URL=http://localhost:5173
-DASHBOARD_URL=http://localhost:5174
-JWT_SECRET_KEY=your_secret_key
-JWT_EXPIRES=7d
-COOKIE_EXPIRE=7
-CLOUDINARY_CLOUD_NAME=your_cloudinary_name
-CLOUDINARY_API_KEY=your_cloudinary_api_key
-CLOUDINARY_API_SECRET=your_cloudinary_secret
-
-
-3. Install Dependencies & Run
-
-You need to run three separate servers for this project (Backend, Frontend, and Dashboard). Open three terminal instances:
-
-Terminal 1: Backend
-
+```bash
+# 1. API: http://localhost:4000
 cd backend
+cp config/config.env.example config/config.env   # then fill in your values
 npm install
 npm start
+```
 
-
-Terminal 2: Frontend (Patient App)
-
+```bash
+# 2. Patient website: http://localhost:5173
 cd frontend
 npm install
 npm run dev
+```
 
-
-Terminal 3: Dashboard (Admin App)
-
+```bash
+# 3. Staff dashboard: http://localhost:5174
 cd dashboard
 npm install
 npm run dev
+```
 
+To make the first admin, register on the patient website, then change that user's `role` to `Admin` in MongoDB.
 
-👨‍💻 Author
+## Main API routes
 
-Yaqoob Samoon
+Base URL: `/api/v1`
 
-LinkedIn: linkedin.com/in/yaqoob-samoon
+| Method | Route | Access |
+| --- | --- | --- |
+| POST | `/user/patient/register` | Public |
+| POST | `/user/login` | Public |
+| GET | `/user/doctors` | Public |
+| POST | `/user/doctor/addnew` | Admin |
+| POST | `/user/admin/addnew` | Admin |
+| GET | `/user/doctors/details` | Admin |
+| GET | `/appointment/slots?doctorId=&date=` | Public |
+| POST | `/appointment/post` | Patient |
+| GET | `/appointment/doctor` | Doctor |
+| PUT | `/appointment/doctor/:id/complete` | Doctor |
+| GET | `/appointment/getall` | Admin |
+| PUT | `/appointment/update/:id` | Admin |
+| DELETE | `/appointment/delete/:id` | Admin |
+| POST | `/message/send` | Public |
+| GET | `/message/getall` | Admin |
 
-GitHub: github.com/Yaqoob-Samoon
+## Author
+
+**Yaqoob Samoon** · [GitHub](https://github.com/Yaqoob-Samoon) · [LinkedIn](https://www.linkedin.com/in/yaqoob-samoon-2a981a265/)

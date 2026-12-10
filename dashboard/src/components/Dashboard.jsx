@@ -8,6 +8,7 @@ import { AiFillCloseCircle } from "react-icons/ai";
 
 const Dashboard = () => {
   const [appointments, setAppointments] = useState([]);
+  const [doctorCount, setDoctorCount] = useState(0);
 
   useEffect(() => {
     const fetchAppointments = async () => {
@@ -22,6 +23,10 @@ const Dashboard = () => {
       }
     };
     fetchAppointments();
+    axios
+      .get("http://localhost:4000/api/v1/user/doctors")
+      .then(({ data }) => setDoctorCount(data.doctors.length))
+      .catch(() => setDoctorCount(0));
   }, []);
 
   const handleUpdateStatus = async (appointmentId, status) => {
@@ -64,19 +69,17 @@ const Dashboard = () => {
                 </h5>
               </div>
               <p>
-                Lorem ipsum dolor sit, amet consectetur adipisicing elit.
-                Facilis, nam molestias. Eaque molestiae ipsam commodi neque.
-                Assumenda repellendus necessitatibus itaque.
+                {`${appointments.filter((a) => a.status === "Pending").length} appointments are waiting for your approval.`}
               </p>
             </div>
           </div>
           <div className="secondBox">
             <p>Total Appointments</p>
-            <h3>1500</h3>
+            <h3>{appointments.length}</h3>
           </div>
           <div className="thirdBox">
             <p>Registered Doctors</p>
-            <h3>10</h3>
+            <h3>{doctorCount}</h3>
           </div>
         </div>
         <div className="banner">
@@ -97,7 +100,7 @@ const Dashboard = () => {
                 ? appointments.map((appointment) => (
                     <tr key={appointment._id}>
                       <td>{`${appointment.firstName} ${appointment.lastName}`}</td>
-                      <td>{appointment.appointment_date.substring(0, 16)}</td>
+                      <td>{`${appointment.appointment_date.substring(0, 10)} ${appointment.appointment_time || ""}`}</td>
                       <td>{`${appointment.doctor.firstName} ${appointment.doctor.lastName}`}</td>
                       <td>{appointment.department}</td>
                       <td>
@@ -105,11 +108,12 @@ const Dashboard = () => {
                           className={
                             appointment.status === "Pending"
                               ? "value-pending"
-                              : appointment.status === "Accepted"
+                              : ["Accepted", "Completed"].includes(appointment.status)
                               ? "value-accepted"
                               : "value-rejected"
                           }
                           value={appointment.status}
+                          disabled={appointment.status === "Completed"}
                           onChange={(e) =>
                             handleUpdateStatus(appointment._id, e.target.value)
                           }
@@ -123,6 +127,9 @@ const Dashboard = () => {
                           <option value="Rejected" className="value-rejected">
                             Rejected
                           </option>
+                          {appointment.status === "Completed" && (
+                            <option value="Completed">Completed</option>
+                          )}
                         </select>
                       </td>
                       <td>{appointment.hasVisited === true ? <GoCheckCircleFill className="green"/> : <AiFillCloseCircle className="red"/>}</td>

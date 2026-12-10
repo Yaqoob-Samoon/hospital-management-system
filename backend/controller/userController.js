@@ -14,7 +14,6 @@ export const patientRegister = catchAsyncErrors(async (req, res, next) => {
     gender,
     dob,
     nic,
-    role,
   } = req.body;
 
   if (
@@ -25,8 +24,7 @@ export const patientRegister = catchAsyncErrors(async (req, res, next) => {
     !password ||
     !gender ||
     !dob ||
-    !nic ||
-    !role
+    !nic
   ) {
     return next(new ErrorHandler("Please Fill Full Form!", 400));
   }
@@ -43,7 +41,7 @@ export const patientRegister = catchAsyncErrors(async (req, res, next) => {
     gender,
     dob,
     nic,
-    role,
+    role: "Patient", // never trust a role sent by the client
   });
 
   generateToken(user, "User Registered Succesfully!", 200, res);
@@ -200,7 +198,19 @@ export const addNewAdmin = catchAsyncErrors(async (req, res, next) => {
     });
   });
 
+  // Public: only what a patient needs to choose a doctor
   export const getAllDoctors = catchAsyncErrors(async (req, res, next) => {
+    const doctors = await User.find({ role: "Doctor" }).select(
+      "firstName lastName doctorDepartment docAvatar"
+    );
+    res.status(200).json({
+      success: true,
+      doctors,
+    });
+  });
+
+  // Admin: full doctor profiles
+  export const getDoctorDetails = catchAsyncErrors(async (req, res, next) => {
     const doctors = await User.find({ role: "Doctor" });
     res.status(200).json({
       success: true,
@@ -227,6 +237,20 @@ export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
     .json({
       success: true,
       message: "Admin Logged Out Successfully.",
+    });
+});
+
+// Logout function for doctors
+export const logoutDoctor = catchAsyncErrors(async (req, res, next) => {
+  res
+    .status(200)
+    .cookie("doctorToken", "", {
+      httpOnly: true,
+      expires: new Date(Date.now()),
+    })
+    .json({
+      success: true,
+      message: "Doctor Logged Out Successfully.",
     });
 });
 

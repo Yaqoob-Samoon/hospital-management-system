@@ -13,8 +13,10 @@ const AppointmentForm = () => {
   const [gender, setGender] = useState("");
   const [appointmentDate, setAppointmentDate] = useState("");
   const [department, setDepartment] = useState("Pediatrics");
-  const [doctorFirstName, setDoctorFirstName] = useState("");
-  const [doctorLastName, setDoctorLastName] = useState("");
+  const [appointmentTime, setAppointmentTime] = useState("");
+  const [doctorId, setDoctorId] = useState("");
+  const [slots, setSlots] = useState([]);
+  const [slotsVersion, setSlotsVersion] = useState(0);
   const [address, setAddress] = useState("");
   const [hasVisited, setHasVisited] = useState(false);
 
@@ -38,10 +40,31 @@ const AppointmentForm = () => {
         { withCredentials: true }
       );
       setDoctors(data.doctors);
-      console.log(data.doctors);
     };
     fetchDoctors();
   }, []);
+
+  // Load the free slots whenever the doctor or the date changes
+  useEffect(() => {
+    setAppointmentTime("");
+    setSlots([]);
+    if (!doctorId || !appointmentDate) return;
+    let ignore = false;
+    axios
+      .get("http://localhost:4000/api/v1/appointment/slots", {
+        params: { doctorId, date: appointmentDate },
+      })
+      .then(({ data }) => {
+        if (!ignore) setSlots(data.slots);
+      })
+      .catch(() => {
+        if (!ignore) toast.error("Could not load time slots");
+      });
+    return () => {
+      ignore = true;
+    };
+  }, [doctorId, appointmentDate, slotsVersion]);
+
   const handleAppointment = async (e) => {
     e.preventDefault();
     try {
@@ -57,9 +80,8 @@ const AppointmentForm = () => {
           dob,
           gender,
           appointment_date: appointmentDate,
-          department,
-          doctor_firstName: doctorFirstName,
-          doctor_lastName: doctorLastName,
+          appointment_time: appointmentTime,
+          doctorId,
           hasVisited: hasVisitedBool,
           address,
         },
@@ -77,13 +99,13 @@ const AppointmentForm = () => {
         setDob(""),
         setGender(""),
         setAppointmentDate(""),
-        setDepartment(""),
-        setDoctorFirstName(""),
-        setDoctorLastName(""),
-        setHasVisited(""),
+        setDepartment("Pediatrics"),
+        setDoctorId(""),
+        setHasVisited(false),
         setAddress("");
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Something went wrong");
+      setSlotsVersion((version) => version + 1); // the slot may be gone, so refresh
     }
   };
 
@@ -152,8 +174,7 @@ const AppointmentForm = () => {
               value={department}
               onChange={(e) => {
                 setDepartment(e.target.value);
-                setDoctorFirstName("");
-                setDoctorLastName("");
+                setDoctorId("");
               }}
             >
               {departmentsArray.map((depart, index) => {
@@ -165,27 +186,36 @@ const AppointmentForm = () => {
               })}
             </select>
             <select
-              value={`${doctorFirstName} ${doctorLastName}`}
-              onChange={(e) => {
-                const [firstName, lastName] = e.target.value.split(" ");
-                setDoctorFirstName(firstName);
-                setDoctorLastName(lastName);
-              }}
+              value={doctorId}
+              onChange={(e) => setDoctorId(e.target.value)}
               disabled={!department}
             >
               <option value="">Select Doctor</option>
               {doctors
                 .filter((doctor) => doctor.doctorDepartment === department)
-                .map((doctor, index) => (
-                  <option
-                    value={`${doctor.firstName} ${doctor.lastName}`}
-                    key={index}
-                  >
+                .map((doctor) => (
+                  <option value={doctor._id} key={doctor._id}>
                     {doctor.firstName} {doctor.lastName}
                   </option>
                 ))}
             </select>
           </div>
+          {doctorId && appointmentDate && (
+            <div className="slots" role="group" aria-label="Available times">
+              {slots.length === 0 && <p>No free slots on this day.</p>}
+              {slots.map((slot) => (
+                <button
+                  type="button"
+                  key={slot}
+                  aria-pressed={slot === appointmentTime}
+                  className={slot === appointmentTime ? "slot selected" : "slot"}
+                  onClick={() => setAppointmentTime(slot)}
+                >
+                  {slot}
+                </button>
+              ))}
+            </div>
+          )}
           <textarea
             rows="10"
             value={address}
