@@ -1,15 +1,30 @@
 # ZeeCare: Hospital Management System
 
-A MERN app with two front ends: a website where patients register and book appointments, and a dashboard where admins manage appointments, doctors and messages.
+A MERN app with a website where patients book appointments, and a staff dashboard for admins and doctors.
+
+I started from a MERN tutorial project and then extended it. My additions are listed below.
+
+## What I added
+
+- **Time slots that can't be double-booked.** Patients pick a free 30-minute slot. A unique partial index in MongoDB rejects a second booking for the same doctor and time, even if two patients click at the same moment. Rejecting an appointment frees its slot.
+- **Doctor portal.** Doctors log in to see only their own accepted appointments, split into today, upcoming and past, and mark visits as completed.
+- **Real dashboard numbers** in place of hard-coded ones.
+- **Security fixes.** Public sign-up can only create patients, and the public doctor list no longer exposes NIC, phone or email.
+
+| Booking a time slot | Doctor portal |
+| --- | --- |
+| ![Appointment form with free time slots](docs/booking.png) | ![Doctor portal showing today's patients](docs/doctor-portal.png) |
 
 | Patient website | Admin dashboard |
 | --- | --- |
-| ![Patient website home page](docs/patient-site.png) | ![Admin login page](docs/admin-login.png) |
+| ![Patient website home page](docs/patient-site.png) | ![Admin dashboard with appointments](docs/admin-dashboard.png) |
+
+Screenshots use sample data.
 
 ## Features
 
 **Patients**
-- Register, log in and book an appointment with a doctor by department
+- Register, log in and book a free time slot with a doctor
 - Send a message to the hospital
 
 **Admins**
@@ -17,8 +32,11 @@ A MERN app with two front ends: a website where patients register and book appoi
 - Add doctors, with photo upload to Cloudinary, and other admins
 - Read patient messages
 
+**Doctors**
+- See their own schedule and mark visits as completed
+
 **Security**
-- JWTs in HTTP-only cookies, with separate cookies for patients and admins
+- JWTs in HTTP-only cookies, with a separate cookie for each role
 - Passwords hashed with bcrypt
 - Role checks on every protected route
 
@@ -46,7 +64,7 @@ npm run dev
 ```
 
 ```bash
-# 3. Admin dashboard: http://localhost:5174
+# 3. Staff dashboard: http://localhost:5174
 cd dashboard
 npm install
 npm run dev
@@ -65,7 +83,11 @@ Base URL: `/api/v1`
 | GET | `/user/doctors` | Public |
 | POST | `/user/doctor/addnew` | Admin |
 | POST | `/user/admin/addnew` | Admin |
+| GET | `/user/doctors/details` | Admin |
+| GET | `/appointment/slots?doctorId=&date=` | Public |
 | POST | `/appointment/post` | Patient |
+| GET | `/appointment/doctor` | Doctor |
+| PUT | `/appointment/doctor/:id/complete` | Doctor |
 | GET | `/appointment/getall` | Admin |
 | PUT | `/appointment/update/:id` | Admin |
 | DELETE | `/appointment/delete/:id` | Admin |
