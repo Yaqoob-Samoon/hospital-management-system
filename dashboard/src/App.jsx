@@ -1,6 +1,7 @@
 import React, { useContext, useEffect } from "react";
 import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
 import Dashboard from "./components/Dashboard";
+import DoctorPortal from "./components/DoctorPortal";
 import Login from "./components/Login";
 import AddNewDoctor from "./components/AddNewDoctor";
 import Messages from "./components/Messages";
@@ -19,19 +20,22 @@ const App = () => {
 
   useEffect(() => {
     const fetchUser = async () => {
-      try {
-        const response = await axios.get(
-          "http://localhost:4000/api/v1/user/admin/me",
-          {
-            withCredentials: true,
-          }
-        );
-        setIsAuthenticated(true);
-        setAdmin(response.data.user);
-      } catch (error) {
-        setIsAuthenticated(false);
-        setAdmin({});
+      // The dashboard is shared by admins and doctors, so check both sessions
+      for (const role of ["admin", "doctor"]) {
+        try {
+          const response = await axios.get(
+            `http://localhost:4000/api/v1/user/${role}/me`,
+            { withCredentials: true }
+          );
+          setAdmin(response.data.user);
+          setIsAuthenticated(true);
+          return;
+        } catch (error) {
+          // not logged in with this role
+        }
       }
+      setIsAuthenticated(false);
+      setAdmin({});
     };
     fetchUser();
   }, [isAuthenticated]);
@@ -40,7 +44,10 @@ const App = () => {
     <Router>
       <Sidebar />
       <Routes>
-        <Route path="/" element={<Dashboard />} />
+        <Route
+          path="/"
+          element={admin?.role === "Doctor" ? <DoctorPortal /> : <Dashboard />}
+        />
         <Route path="/login" element={<Login />} />
         <Route path="/doctor/addnew" element={<AddNewDoctor />} />
         <Route path="/admin/addnew" element={<AddNewAdmin />} />

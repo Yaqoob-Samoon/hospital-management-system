@@ -574,3 +574,27 @@ input[type="time"]:before {
   color: #444;
   margin-right: 0.5em;
 }
+/* Doctor portal */
+.dashboard .tabs {
+  display: flex;
+  gap: 10px;
+}
+.dashboard .tabs button,
+.dashboard button.complete {
+  padding: 8px 16px;
+  font-size: 16px;
+  font-weight: 600;
+  text-transform: capitalize;
+  color: #271776;
+  background: #fff;
+  border: 1px solid #271776;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.dashboard button.complete {
+  text-transform: none;
+}
+.dashboard .tabs button.active {
+  color: #fff;
+  background: #271776;
+}

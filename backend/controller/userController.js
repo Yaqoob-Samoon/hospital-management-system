@@ -198,7 +198,19 @@ export const addNewAdmin = catchAsyncErrors(async (req, res, next) => {
     });
   });
 
+  // Public: only what a patient needs to choose a doctor
   export const getAllDoctors = catchAsyncErrors(async (req, res, next) => {
+    const doctors = await User.find({ role: "Doctor" }).select(
+      "firstName lastName doctorDepartment docAvatar"
+    );
+    res.status(200).json({
+      success: true,
+      doctors,
+    });
+  });
+
+  // Admin: full doctor profiles
+  export const getDoctorDetails = catchAsyncErrors(async (req, res, next) => {
     const doctors = await User.find({ role: "Doctor" });
     res.status(200).json({
       success: true,
@@ -225,6 +237,20 @@ export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
     .json({
       success: true,
       message: "Admin Logged Out Successfully.",
+    });
+});
+
+// Logout function for doctors
+export const logoutDoctor = catchAsyncErrors(async (req, res, next) => {
+  res
+    .status(200)
+    .cookie("doctorToken", "", {
+      httpOnly: true,
+      expires: new Date(Date.now()),
+    })
+    .json({
+      success: true,
+      message: "Doctor Logged Out Successfully.",
     });
 });
 

@@ -9,7 +9,9 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
-  const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const [role, setRole] = useState("Admin");
+
+  const { isAuthenticated, setIsAuthenticated, setAdmin } = useContext(Context);
 
   const navigateTo = useNavigate();
 
@@ -19,7 +21,7 @@ const Login = () => {
       await axios
         .post(
           "http://localhost:4000/api/v1/user/login",
-          { email, password, confirmPassword, role: "Admin" },
+          { email, password, confirmPassword, role },
           {
             withCredentials: true,
             headers: { "Content-Type": "application/json" },
@@ -27,6 +29,7 @@ const Login = () => {
         )
         .then((res) => {
           toast.success(res.data.message);
+          setAdmin(res.data.user);
           setIsAuthenticated(true);
           navigateTo("/");
           setEmail("");
@@ -34,7 +37,7 @@ const Login = () => {
           setConfirmPassword("");
         });
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Something went wrong");
     }
   };
 
@@ -47,8 +50,16 @@ const Login = () => {
       <section className="container form-component">
         <img src="/logo.png" alt="logo" className="logo" />
         <h1 className="form-title">WELCOME TO ZEECARE</h1>
-        <p>Only Admins Are Allowed To Access These Resources!</p>
+        <p>For Hospital Staff Only</p>
         <form onSubmit={handleLogin}>
+          <select
+            aria-label="Log in as"
+            value={role}
+            onChange={(e) => setRole(e.target.value)}
+          >
+            <option value="Admin">Admin</option>
+            <option value="Doctor">Doctor</option>
+          </select>
           <input
             type="text"
             placeholder="Email"

@@ -587,3 +587,25 @@ input[type="time"]:before {
 footer .logo-img{
   width: 100%;
 }
+/* Time slot picker */
+.form-component form .slots {
+  display: flex;
+  flex-direction: row;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.form-component form .slots .slot {
+  margin: 0;
+  padding: 8px 16px;
+  width: auto;
+  font-size: 18px;
+  color: #271776;
+  background: #fff;
+  border: 1px solid #271776;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.form-component form .slots .slot.selected {
+  color: #fff;
+  background: #271776;
+}

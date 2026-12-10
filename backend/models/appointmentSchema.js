@@ -43,6 +43,10 @@ const appointmentSchema = new mongoose.Schema({
     type: String,
     required: [true, "Appointment Date Is Required!"],
   },
+  appointment_time: {
+    type: String,
+    required: [true, "Appointment Time Is Required!"],
+  },
   department: {
     type: String,
     required: [true, "Department Name Is Required!"],
@@ -76,9 +80,21 @@ const appointmentSchema = new mongoose.Schema({
   },
   status: {
     type: String,
-    enum: ["Pending", "Accepted", "Rejected"],
+    enum: ["Pending", "Accepted", "Rejected", "Completed"],
     default: "Pending",
   },
+  // true while this appointment is holding its time slot
+  slotActive: {
+    type: Boolean,
+    default: true,
+  },
 });
+
+// The database itself refuses a second active booking for the same slot,
+// even if two patients click at the same moment.
+appointmentSchema.index(
+  { doctorId: 1, appointment_date: 1, appointment_time: 1 },
+  { unique: true, partialFilterExpression: { slotActive: true } }
+);
 
 export const Appointment = mongoose.model("Appointment", appointmentSchema);
