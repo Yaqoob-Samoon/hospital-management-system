@@ -14,7 +14,6 @@ export const patientRegister = catchAsyncErrors(async (req, res, next) => {
     gender,
     dob,
     nic,
-    role,
   } = req.body;
 
   if (
@@ -25,8 +24,7 @@ export const patientRegister = catchAsyncErrors(async (req, res, next) => {
     !password ||
     !gender ||
     !dob ||
-    !nic ||
-    !role
+    !nic
   ) {
     return next(new ErrorHandler("Please Fill Full Form!", 400));
   }
@@ -43,7 +41,7 @@ export const patientRegister = catchAsyncErrors(async (req, res, next) => {
     gender,
     dob,
     nic,
-    role,
+    role: "Patient", // never trust a role sent by the client
   });
 
   generateToken(user, "User Registered Succesfully!", 200, res);
