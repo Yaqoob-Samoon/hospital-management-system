@@ -1,17 +1,14 @@
 import React from "react";
-import Hero from "../components/Hero";
 import AppointmentForm from "../components/AppointmentForm";
 
-const Appointment = () => {
-  return (
-    <>
-      <Hero
-        title={"Schedule Your Appointment | ZeeCare Medical Institute"}
-        imageUrl={"/signin.png"}
-      />
-      <AppointmentForm/>
-    </>
-  );
-};
+const Appointment = () => (
+  <>
+    <div className="page-head wrap">
+      <h1>Book an appointment</h1>
+      <p>Choose a doctor and a free time first, then check your details.</p>
+    </div>
+    <AppointmentForm />
+  </>
+);
 
 export default Appointment;

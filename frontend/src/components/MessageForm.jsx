@@ -1,85 +1,52 @@
-import axios from "axios";
 import React, { useState } from "react";
+import axios from "axios";
 import { toast } from "react-toastify";
+import { API, errorText } from "../api";
+import Hours from "./Hours";
+
+const EMPTY = { firstName: "", lastName: "", email: "", phone: "", message: "" };
 
 const MessageForm = () => {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [message, setMessage] = useState("");
+  const [form, setForm] = useState(EMPTY);
+  const [sending, setSending] = useState(false);
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  const handleMessage = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSending(true);
     try {
-      await axios
-        .post(
-          "http://localhost:4000/api/v1/message/send",
-          { firstName, lastName, email, phone, message },
-          {
-            withCredentials: true,
-            headers: { "Content-Type": "application/json" },
-          }
-        )
-        .then((res) => {
-          toast.success(res.data.message);
-          setFirstName("");
-          setLastName("");
-          setEmail("");
-          setPhone("");
-          setMessage("");
-        });
+      await axios.post(`${API}/message/send`, form, { withCredentials: true });
+      toast.success("Message sent. The front desk will reply by email.");
+      setForm(EMPTY);
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(errorText(error));
+    } finally {
+      setSending(false);
     }
   };
 
   return (
-    <>
-      <div className="container form-component message-form">
-        <h2>Send Us A Message</h2>
-        <form onSubmit={handleMessage}>
-          <div>
-            <input
-              type="text"
-              placeholder="First Name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-            />
-            <input
-              type="text"
-              placeholder="Last Name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-            />
+    <section className="section" aria-labelledby="contact-title">
+      <div className="wrap contact">
+        <div>
+          <div className="section-head">
+            <h2 id="contact-title">Questions before you book?</h2>
+            <p>Send the front desk a message and they'll reply by email.</p>
           </div>
-          <div>
-            <input
-              type="text"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <input
-              type="number"
-              placeholder="Mobile Number"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
+          <Hours />
+        </div>
+        <form className="stack" onSubmit={handleSubmit}>
+          <div className="grid-2">
+            <label className="field"><span>First name</span><input value={form.firstName} onChange={set("firstName")} minLength={3} required autoComplete="given-name" /></label>
+            <label className="field"><span>Last name</span><input value={form.lastName} onChange={set("lastName")} minLength={3} required autoComplete="family-name" /></label>
+            <label className="field"><span>Email</span><input type="email" value={form.email} onChange={set("email")} required autoComplete="email" /></label>
+            <label className="field"><span>Mobile number</span><input type="tel" inputMode="numeric" pattern="[0-9]{11}" placeholder="03001234567" value={form.phone} onChange={set("phone")} required autoComplete="tel" /><small>11 digits</small></label>
           </div>
-          <textarea
-            rows={7}
-            placeholder="Message"
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-          />
-          <div style={{ justifyContent: "center", alignItems: "center" }}>
-            <button type="submit">Send</button>
-          </div>
+          <label className="field"><span>Message</span><textarea rows={5} value={form.message} onChange={set("message")} minLength={10} required /></label>
+          <div><button className="btn btn-primary" disabled={sending}>{sending ? "Sending…" : "Send message"}</button></div>
         </form>
-        <img src="/Vector.png" alt="vector" />
       </div>
-    </>
+    </section>
   );
 };
 

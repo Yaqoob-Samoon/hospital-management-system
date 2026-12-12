@@ -1,67 +1,59 @@
 import React, { useContext, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { GiHamburgerMenu } from "react-icons/gi";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { HiBars3, HiXMark } from "react-icons/hi2";
 import axios from "axios";
 import { toast } from "react-toastify";
 import { Context } from "../main";
+import { API, errorText } from "../api";
+import Logo from "./Logo";
 
 const Navbar = () => {
-  const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
   const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const navigate = useNavigate();
+  const close = () => setOpen(false);
 
   const handleLogout = async () => {
-    await axios
-      .get("http://localhost:4000/api/v1/user/patient/logout", {
-        withCredentials: true,
-      })
-      .then((res) => {
-        toast.success(res.data.message);
-        setIsAuthenticated(false);
-      })
-      .catch((err) => {
-        toast.error(err.response.data.message);
-      });
-  };
-
-  const navigateTo = useNavigate();
-
-  const goToLogin = () => {
-    navigateTo("/login");
+    try {
+      await axios.get(`${API}/user/patient/logout`, { withCredentials: true });
+      toast.success("You're logged out.");
+      setIsAuthenticated(false);
+      close();
+      navigate("/");
+    } catch (error) {
+      toast.error(errorText(error));
+    }
   };
 
   return (
-    <>
-      <nav className={"container"}>
-        <div className="logo">
-          <img src="/logo.png" alt="logo" className="logo-img" />
-        </div>
-        <div className={show ? "navLinks showmenu" : "navLinks"}>
-          <div className="links">
-            <Link to={"/"} onClick={() => setShow(!show)}>
-              Home
-            </Link>
-            <Link to={"/appointment"} onClick={() => setShow(!show)}>
-              Appointment
-            </Link>
-            <Link to={"/about"} onClick={() => setShow(!show)}>
-              About Us
-            </Link>
+    <header className="site-header">
+      <div className="wrap">
+        <Link to="/" onClick={close} aria-label="ShifaCare home">
+          <Logo />
+        </Link>
+        <button
+          className="menu-btn"
+          aria-label={open ? "Close menu" : "Open menu"}
+          aria-expanded={open}
+          aria-controls="site-nav"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? <HiXMark /> : <HiBars3 />}
+        </button>
+        <nav id="site-nav" className={open ? "nav open" : "nav"}>
+          <div className="nav-links">
+            <NavLink to="/" end onClick={close}>Home</NavLink>
+            <NavLink to="/appointment" onClick={close}>Book an appointment</NavLink>
+            <NavLink to="/about" onClick={close}>About</NavLink>
           </div>
           {isAuthenticated ? (
-            <button className="logoutBtn btn" onClick={handleLogout}>
-              LOGOUT
-            </button>
+            <button className="btn btn-quiet" onClick={handleLogout}>Log out</button>
           ) : (
-            <button className="loginBtn btn" onClick={goToLogin}>
-              LOGIN
-            </button>
+            <Link className="btn btn-primary" to="/login" onClick={close}>Log in</Link>
           )}
-        </div>
-        <div className="hamburger" onClick={() => setShow(!show)}>
-          <GiHamburgerMenu />
-        </div>
-      </nav>
-    </>
+        </nav>
+      </div>
+    </header>
   );
 };
 
