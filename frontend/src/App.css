@@ -419,6 +419,7 @@ h3 {
 }
 .arch-photo {
   position: relative;
+  object-position: 50% 40%;
   width: 100%;
   height: 100%;
   object-fit: cover;
@@ -945,6 +946,28 @@ h3 {
   }
 }
 
+/* Photo beside the login and sign-up forms */
+.auth-split {
+  display: flex;
+  align-items: stretch;
+  justify-content: center;
+  gap: 32px;
+  width: min(1080px, 100%);
+}
+.auth-photo {
+  flex: 1;
+  min-width: 0;
+  max-width: 460px;
+  object-fit: cover;
+  object-position: 30% 50%;
+  border-radius: 999px 999px var(--radius-l) var(--radius-l);
+}
+@media (max-width: 900px) {
+  .auth-photo {
+    display: none;
+  }
+}
+
 /* About */
 .prose {
   max-width: 64ch;
@@ -962,6 +985,10 @@ h3 {
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.prose .hours {
+  padding-left: 0;
+  gap: 0;
 }
 .aside-note {
   margin-top: 8px;

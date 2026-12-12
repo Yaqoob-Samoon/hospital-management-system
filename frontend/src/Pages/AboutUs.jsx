@@ -23,7 +23,8 @@ const AboutUs = () => (
           </p>
         </div>
       </div>
-      <div className="wrap prose">
+      <div className="wrap">
+      <div className="prose">
         <h2>What you can do online</h2>
         <ul>
           <li>Book a free 30-minute slot with a doctor in any of nine departments.</li>
@@ -38,6 +39,7 @@ const AboutUs = () => (
         <p>
           <Link className="btn btn-primary" to="/appointment">Book an appointment</Link>
         </p>
+      </div>
       </div>
     </section>
   </>

@@ -4,6 +4,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { Context } from "../main";
 import { API, errorText } from "../api";
+import Photo from "../components/Photo";
 
 const Login = () => {
   const { isAuthenticated, setIsAuthenticated } = useContext(Context);
@@ -31,6 +32,8 @@ const Login = () => {
 
   return (
     <div className="auth">
+      <div className="auth-split">
+      <Photo name="care.jpg" alt="A ShifaCare nurse holding a patient's hands" className="auth-photo" hideIfMissing />
       <div className="auth-panel narrow">
         <h1>Log in</h1>
         <p>Use the email you signed up with.</p>
@@ -40,6 +43,7 @@ const Login = () => {
           <button className="btn btn-primary" disabled={sending}>{sending ? "Logging in…" : "Log in"}</button>
         </form>
         <p className="auth-switch">New to ShifaCare? <Link to="/register">Create an account</Link></p>
+      </div>
       </div>
     </div>
   );
