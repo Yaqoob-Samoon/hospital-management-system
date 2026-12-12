@@ -2,21 +2,28 @@
 @import url("@fontsource/noto-nastaliq-urdu/600.css");
 
 :root {
-  --pine: #12352f;
-  --green: #1b6b5a;
-  --green-deep: #145446;
-  --mist: #eef4f1;
-  --line: #d3e1db;
+  /* Direction B: Karachi jali. Calm teal, sandstone, a small rose accent */
+  --ink: #1f2d33;
+  --teal: #0b5563;
+  --teal-deep: #08424d;
+  --seaglass: #cfe6e3;
+  --seaglass-soft: #e7f2f0;
+  --sand: #f7f2ea;
+  --line: #e6dccb;
   --paper: #ffffff;
-  --marigold: #e9a23b;
-  --marigold-soft: #fcefd9;
+  --rose: #b5536a;
+  --rose-soft: #f6e4e8;
   --red: #b3261e;
   --red-soft: #fbe9e7;
-  --muted: #4f6b64;
+  --amber-soft: #fbefd6;
+  --muted: #55666b;
   --radius-s: 6px;
   --radius-m: 12px;
   --radius-l: 20px;
   --font: "Instrument Sans Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* The jali: a lattice of diamonds with a rose dot at each crossing */
+  --jali: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 1 27 14 14 27 1 14Z' fill='none' stroke='%230b5563' stroke-opacity='.35' stroke-width='1.2'/%3E%3Ccircle cx='14' cy='14' r='2.2' fill='%23b5536a' fill-opacity='.7'/%3E%3C/svg%3E");
+  --jali-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Cpath d='M14 1 27 14 14 27 1 14Z' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='1.2'/%3E%3Ccircle cx='14' cy='14' r='2' fill='%23ffffff' fill-opacity='.18'/%3E%3C/svg%3E");
 }
 
 *,
@@ -33,7 +40,7 @@ body {
   font-family: var(--font);
   font-size: 1rem;
   line-height: 1.55;
-  color: var(--pine);
+  color: var(--ink);
   background: var(--paper);
 }
 img {
@@ -41,7 +48,7 @@ img {
   display: block;
 }
 a {
-  color: var(--green);
+  color: var(--teal);
 }
 button,
 input,
@@ -58,7 +65,7 @@ h3 {
   letter-spacing: -0.02em;
 }
 :focus-visible {
-  outline: 3px solid var(--marigold);
+  outline: 3px solid var(--teal);
   outline-offset: 2px;
 }
 .visually-hidden {
@@ -81,7 +88,7 @@ h3 {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: var(--pine);
+  color: var(--ink);
   text-decoration: none;
 }
 .logo-mark {
@@ -98,14 +105,14 @@ h3 {
   font-family: "Noto Nastaliq Urdu", serif;
   font-size: 1.2rem;
   line-height: 1;
-  color: var(--green);
+  color: var(--rose);
   padding-bottom: 8px;
 }
 .logo-light {
   color: var(--paper);
 }
 .logo-light .logo-urdu {
-  color: var(--marigold);
+  color: #f2c6d0;
 }
 
 /* Buttons */
@@ -124,19 +131,19 @@ h3 {
   transition: background-color 0.15s, color 0.15s, border-color 0.15s;
 }
 .btn-primary {
-  background: var(--green);
+  background: var(--teal);
   color: var(--paper);
 }
 .btn-primary:hover {
-  background: var(--green-deep);
+  background: var(--teal-deep);
 }
 .btn-quiet {
   background: transparent;
   border-color: var(--line);
-  color: var(--pine);
+  color: var(--ink);
 }
 .btn-quiet:hover {
-  border-color: var(--green);
+  border-color: var(--teal);
 }
 .btn:disabled {
   opacity: 0.55;
@@ -177,8 +184,8 @@ h3 {
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-color: var(--green);
-  box-shadow: 0 0 0 3px rgba(27, 107, 90, 0.18);
+  border-color: var(--teal);
+  box-shadow: 0 0 0 3px rgba(11, 85, 99, 0.2);
 }
 .field textarea {
   resize: vertical;
@@ -197,7 +204,7 @@ h3 {
 .check input {
   width: 20px;
   height: 20px;
-  accent-color: var(--green);
+  accent-color: var(--teal);
 }
 @media (max-width: 640px) {
   .grid-2 {
@@ -210,7 +217,7 @@ h3 {
   border-radius: 50%;
   object-fit: cover;
   flex: none;
-  background: var(--mist);
+  background: var(--sand);
 }
 .avatar-initials {
   display: inline-flex;
@@ -218,7 +225,7 @@ h3 {
   justify-content: center;
   font-weight: 700;
   font-size: 0.875rem;
-  color: var(--green);
+  color: var(--teal);
 }
 
 /* Status pills */
@@ -231,15 +238,15 @@ h3 {
   white-space: nowrap;
 }
 .pill-Pending {
-  background: var(--marigold-soft);
-  color: #8a5a0b;
+  background: var(--amber-soft);
+  color: #7a5208;
 }
 .pill-Accepted {
-  background: #dcefe8;
-  color: var(--green-deep);
+  background: var(--seaglass);
+  color: var(--teal-deep);
 }
 .pill-Completed {
-  background: var(--mist);
+  background: var(--sand);
   color: var(--muted);
 }
 .pill-Rejected {
@@ -251,13 +258,13 @@ h3 {
 .Toastify__toast {
   font-family: var(--font);
   border-radius: var(--radius-m);
-  color: var(--pine);
+  color: var(--ink);
 }
 .Toastify__toast-theme--light.Toastify__toast--success .Toastify__toast-icon svg {
-  fill: var(--green);
+  fill: var(--teal);
 }
 .Toastify__progress-bar--success {
-  background: var(--green);
+  background: var(--teal);
 }
 
 
@@ -266,7 +273,7 @@ h3 {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
   min-height: 100vh;
-  background: var(--mist);
+  background: var(--sand);
 }
 .sidebar {
   position: sticky;
@@ -276,7 +283,7 @@ h3 {
   flex-direction: column;
   gap: 28px;
   padding: 24px 16px;
-  background: var(--pine);
+  background: var(--teal-deep) var(--jali-light);
   color: #c9dcd5;
 }
 .sidebar .logo {
@@ -316,7 +323,7 @@ h3 {
 .side-nav a.active {
   background: rgba(255, 255, 255, 0.1);
   color: var(--paper);
-  box-shadow: inset 3px 0 0 var(--marigold);
+  box-shadow: inset 3px 0 0 var(--rose);
 }
 .side-user {
   margin-top: auto;
@@ -353,7 +360,7 @@ h3 {
     align-items: center;
     justify-content: space-between;
     padding: 12px 16px;
-    background: var(--pine);
+    background: var(--teal-deep);
   }
   .topbar button {
     width: 44px;
@@ -436,7 +443,7 @@ h3 {
   line-height: 1.1;
 }
 .stats .stat-alert dd {
-  color: #b7740f;
+  color: var(--rose);
 }
 @media (max-width: 760px) {
   .stats {
@@ -469,12 +476,12 @@ h3 {
   cursor: pointer;
 }
 .tabs button:hover {
-  color: var(--pine);
+  color: var(--ink);
 }
 .tabs button[aria-pressed="true"] {
-  background: var(--mist);
+  background: var(--sand);
   border-color: var(--line);
-  color: var(--pine);
+  color: var(--ink);
 }
 .tabs button span {
   margin-left: 6px;
@@ -510,7 +517,7 @@ tbody tr:last-child td {
   border-bottom: 0;
 }
 tbody tr:hover {
-  background: #f8fbfa;
+  background: #fbf9f5;
 }
 td small {
   display: block;
@@ -617,7 +624,7 @@ td small {
   flex-direction: column;
   justify-content: space-between;
   padding: 48px;
-  background: var(--pine);
+  background: var(--teal-deep) var(--jali-light);
   color: #c9dcd5;
 }
 .login-side h1 {
@@ -648,7 +655,7 @@ td small {
   grid-template-columns: 1fr 1fr;
   padding: 4px;
   border-radius: 999px;
-  background: var(--mist);
+  background: var(--sand);
   border: 0;
 }
 .role-switch label {
@@ -668,11 +675,11 @@ td small {
 }
 .role-switch label:has(input:checked) {
   background: var(--paper);
-  color: var(--pine);
-  box-shadow: 0 1px 3px rgba(18, 53, 47, 0.15);
+  color: var(--ink);
+  box-shadow: 0 1px 3px rgba(31, 45, 51, 0.15);
 }
 .role-switch label:has(input:focus-visible) {
-  outline: 3px solid var(--marigold);
+  outline: 3px solid var(--rose);
 }
 @media (max-width: 860px) {
   .login {

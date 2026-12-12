@@ -43,6 +43,7 @@ const Navbar = () => {
         <nav id="site-nav" className={open ? "nav open" : "nav"}>
           <div className="nav-links">
             <NavLink to="/" end onClick={close}>Home</NavLink>
+            <NavLink to="/doctors" onClick={close}>Doctors</NavLink>
             <NavLink to="/appointment" onClick={close}>Book an appointment</NavLink>
             <NavLink to="/about" onClick={close}>About</NavLink>
           </div>

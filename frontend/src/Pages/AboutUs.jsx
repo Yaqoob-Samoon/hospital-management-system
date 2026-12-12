@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import Hours from "../components/Hours";
+import Photo from "../components/Photo";
 
 const AboutUs = () => (
   <>
@@ -12,6 +13,16 @@ const AboutUs = () => (
       </p>
     </div>
     <section className="section" style={{ paddingTop: 40 }}>
+      <div className="wrap photo-split" style={{ marginBottom: 56 }}>
+        <Photo name="karachi.jpg" alt="Karachi, the city ShifaCare serves" />
+        <div className="prose">
+          <h2 style={{ marginTop: 0 }}>Made for families in Karachi</h2>
+          <p>
+            Long queues and unclear waiting times make a hospital visit harder than it needs to be. ShifaCare shows
+            every free slot online, so you can plan your day around your appointment.
+          </p>
+        </div>
+      </div>
       <div className="wrap prose">
         <h2>What you can do online</h2>
         <ul>
