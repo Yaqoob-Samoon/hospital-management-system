@@ -54,10 +54,11 @@ export const patientRegister = catchAsyncErrors(async (req, res, next) => {
 
 export const login = catchAsyncErrors(async (req, res, next) => {
   const { email, password, confirmPassword, role } = req.body;
-  if (!email || !password || !confirmPassword || !role) {
+  if (!email || !password || !role) {
     return next(new ErrorHandler("Please Fill Full Form!", 400));
   }
-  if (password !== confirmPassword) {
+  // Older clients send a confirm field; check it only if it is there
+  if (confirmPassword !== undefined && password !== confirmPassword) {
     return next(
       new ErrorHandler("Password & Confirm Password Do Not Match!", 400)
     );

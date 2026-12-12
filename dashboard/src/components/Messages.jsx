@@ -1,61 +1,47 @@
-import axios from "axios";
 import React, { useContext, useEffect, useState } from "react";
+import { Navigate } from "react-router-dom";
+import axios from "axios";
 import { toast } from "react-toastify";
 import { Context } from "../main";
-import { Navigate } from "react-router-dom";
+import { API, errorText } from "../api";
 
 const Messages = () => {
   const [messages, setMessages] = useState([]);
   const { isAuthenticated } = useContext(Context);
+
   useEffect(() => {
-    const fetchMessages = async () => {
-      try {
-        const { data } = await axios.get(
-          "http://localhost:4000/api/v1/message/getall",
-          { withCredentials: true }
-        );
-        setMessages(data.messages);
-      } catch (error) {
-        console.log(error.response.data.message);
-      }
-    };
-    fetchMessages();
+    axios
+      .get(`${API}/message/getall`, { withCredentials: true })
+      .then(({ data }) => setMessages(data.messages))
+      .catch((error) => toast.error(errorText(error)));
   }, []);
 
-  if (!isAuthenticated) {
-    return <Navigate to={"/login"} />;
-  }
+  if (!isAuthenticated) return <Navigate to="/login" />;
 
   return (
-    <section className="page messages">
-      <h1>MESSAGE</h1>
-      <div className="banner">
-        {messages && messages.length > 0 ? (
-          messages.map((element) => {
-            return (
-              <div className="card" key={element._id}>
-                <div className="details">
-                  <p>
-                    First Name: <span>{element.firstName}</span>
-                  </p>
-                  <p>
-                    Last Name: <span>{element.lastName}</span>
-                  </p>
-                  <p>
-                    Email: <span>{element.email}</span>
-                  </p>
-                  <p>
-                    Phone: <span>{element.phone}</span>
-                  </p>
-                  <p>
-                    Message: <span>{element.message}</span>
-                  </p>
-                </div>
-              </div>
-            );
-          })
+    <section className="page">
+      <div className="page-title">
+        <div>
+          <h1>Messages</h1>
+          <p>Questions sent from the patient website. Reply by email.</p>
+        </div>
+      </div>
+      <div className="panel">
+        {messages.length > 0 ? (
+          <ul className="messages">
+            {[...messages].reverse().map((m) => (
+              <li key={m._id}>
+                <header>
+                  <strong>{m.firstName} {m.lastName}</strong>
+                  <a href={`mailto:${m.email}`}>{m.email}</a>
+                  <span>{m.phone}</span>
+                </header>
+                <p>{m.message}</p>
+              </li>
+            ))}
+          </ul>
         ) : (
-          <h1>No Messages!</h1>
+          <p className="empty">No messages yet.</p>
         )}
       </div>
     </section>
