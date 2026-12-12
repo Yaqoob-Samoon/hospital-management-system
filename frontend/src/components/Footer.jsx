@@ -15,6 +15,7 @@ const Footer = () => (
           <h2>Patients</h2>
           <ul>
             <li><Link to="/appointment">Book an appointment</Link></li>
+            <li><Link to="/doctors">Our doctors</Link></li>
             <li><Link to="/register">Create an account</Link></li>
             <li><Link to="/login">Log in</Link></li>
             <li><Link to="/about">About ShifaCare</Link></li>

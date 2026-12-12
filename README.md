@@ -6,7 +6,8 @@ I started from a MERN tutorial project (ZeeCare), then rebuilt the design and ad
 
 ## What I added
 
-- **New design and identity.** New name, logo and colour palette, every page redesigned, all tutorial images and placeholder text removed. Works on phones.
+- **New design and identity.** New name, logo and a calm teal and sandstone palette chosen from research on healthcare colours. A jali lattice pattern and arch-shaped photo frames take their cue from Karachi architecture. All tutorial images and placeholder text are removed, and it works on phones.
+- **Doctor profiles.** A Doctors page shows each doctor's photo, department and next free time today.
 - **"Open today" board.** The home page shows real doctors and their next free slots from the booking API. Clicking a time opens the booking form with everything filled in.
 - **Easier booking.** The form fills in the logged-in patient's details and shows a live summary of the appointment.
 - **Time slots that can't be double-booked.** Patients pick a free 30-minute slot. A unique partial index in MongoDB rejects a second booking for the same doctor and time, even if two patients click at the same moment. Rejecting an appointment frees its slot.
