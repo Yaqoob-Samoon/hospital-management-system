@@ -1,123 +1,67 @@
 import React, { useContext, useState } from "react";
-import { Context } from "../main";
 import { Navigate, useNavigate } from "react-router-dom";
-import { toast } from "react-toastify";
 import axios from "axios";
+import { toast } from "react-toastify";
+import { Context } from "../main";
+import { API, errorText } from "../api";
+
+const EMPTY = { firstName: "", lastName: "", email: "", phone: "", nic: "", dob: "", gender: "", password: "" };
 
 const AddNewAdmin = () => {
-  const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const { isAuthenticated } = useContext(Context);
+  const [form, setForm] = useState(EMPTY);
+  const [sending, setSending] = useState(false);
+  const navigate = useNavigate();
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [nic, setNic] = useState("");
-  const [dob, setDob] = useState("");
-  const [gender, setGender] = useState("");
-  const [password, setPassword] = useState("");
-
-  const navigateTo = useNavigate();
-
-  const handleAddNewAdmin = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setSending(true);
     try {
-      await axios
-        .post(
-          "http://localhost:4000/api/v1/user/admin/addnew",
-          { firstName, lastName, email, phone, nic, dob, gender, password },
-          {
-            withCredentials: true,
-            headers: { "Content-Type": "application/json" },
-          }
-        )
-        .then((res) => {
-          toast.success(res.data.message);
-          setIsAuthenticated(true);
-          navigateTo("/");
-          setFirstName("");
-          setLastName("");
-          setEmail("");
-          setPhone("");
-          setNic("");
-          setDob("");
-          setGender("");
-          setPassword("");
-        });
+      await axios.post(`${API}/user/admin/addnew`, form, { withCredentials: true });
+      toast.success(`${form.firstName} can now log in as an admin.`);
+      navigate("/");
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(errorText(error));
+    } finally {
+      setSending(false);
     }
   };
 
-  if (!isAuthenticated) {
-    return <Navigate to={"/login"} />;
-  }
+  if (!isAuthenticated) return <Navigate to="/login" />;
 
   return (
     <section className="page">
-      <section className="container form-component add-admin-form">
-      <img src="/logo.png" alt="logo" className="logo"/>
-        <h1 className="form-title">ADD NEW ADMIN</h1>
-        <form onSubmit={handleAddNewAdmin}>
-          <div>
-            <input
-              type="text"
-              placeholder="First Name"
-              value={firstName}
-              onChange={(e) => setFirstName(e.target.value)}
-            />
-            <input
-              type="text"
-              placeholder="Last Name"
-              value={lastName}
-              onChange={(e) => setLastName(e.target.value)}
-            />
+      <div className="page-title">
+        <div>
+          <h1>Add an admin</h1>
+          <p>Admins can accept appointments, add doctors and read messages.</p>
+        </div>
+      </div>
+      <div className="panel panel-pad form-panel">
+        <form onSubmit={handleSubmit}>
+          <div className="grid-2">
+            <label className="field"><span>First name</span><input value={form.firstName} onChange={set("firstName")} minLength={3} required /></label>
+            <label className="field"><span>Last name</span><input value={form.lastName} onChange={set("lastName")} minLength={3} required /></label>
+            <label className="field"><span>Email</span><input type="email" value={form.email} onChange={set("email")} required /></label>
+            <label className="field"><span>Mobile number</span><input type="tel" inputMode="numeric" pattern="[0-9]{11}" value={form.phone} onChange={set("phone")} required /><small>11 digits</small></label>
+            <label className="field"><span>CNIC</span><input inputMode="numeric" pattern="[0-9]{13}" value={form.nic} onChange={set("nic")} required /><small>13 digits, no dashes</small></label>
+            <label className="field"><span>Date of birth</span><input type="date" value={form.dob} onChange={set("dob")} required /></label>
+            <label className="field">
+              <span>Gender</span>
+              <select value={form.gender} onChange={set("gender")} required>
+                <option value="">Choose</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </label>
+            <label className="field"><span>Password</span><input type="password" value={form.password} onChange={set("password")} minLength={8} required autoComplete="new-password" /><small>At least 8 characters. Share it with them privately.</small></label>
           </div>
-          <div>
-            <input
-              type="text"
-              placeholder="Email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-            />
-            <input
-              type="number"
-              placeholder="Mobile Number"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-            />
-          </div>
-          <div>
-            <input
-              type="number"
-              placeholder="NIC"
-              value={nic}
-              onChange={(e) => setNic(e.target.value)}
-            />
-            <input
-              type={"date"}
-              placeholder="Date of Birth"
-              value={dob}
-              onChange={(e) => setDob(e.target.value)}
-            />
-          </div>
-          <div>
-            <select value={gender} onChange={(e) => setGender(e.target.value)}>
-              <option value="">Select Gender</option>
-              <option value="Male">Male</option>
-              <option value="Female">Female</option>
-            </select>
-            <input
-              type="password"
-              placeholder="Password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-            />
-          </div>
-          <div style={{ justifyContent: "center", alignItems: "center" }}>
-            <button type="submit">ADD NEW ADMIN</button>
+          <div className="form-actions">
+            <button className="btn btn-primary" disabled={sending}>{sending ? "Adding…" : "Add admin"}</button>
           </div>
         </form>
-      </section>
+      </div>
     </section>
   );
 };

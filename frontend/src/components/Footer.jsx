@@ -1,88 +1,42 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { FaLocationArrow, FaPhone } from "react-icons/fa6";
-import { MdEmail } from "react-icons/md";
+import { DEPARTMENTS } from "../api";
+import Logo from "./Logo";
 
-const Footer = () => {
-  const hours = [
-    {
-      id: 1,
-      day: "Monday",
-      time: "9:00 AM - 11:00 PM",
-    },
-    {
-      id: 2,
-      day: "Tuesday",
-      time: "12:00 PM - 12:00 AM",
-    },
-    {
-      id: 3,
-      day: "Wednesday",
-      time: "10:00 AM - 10:00 PM",
-    },
-    {
-      id: 4,
-      day: "Thursday",
-      time: "9:00 AM - 9:00 PM",
-    },
-    {
-      id: 5,
-      day: "Monday",
-      time: "3:00 PM - 9:00 PM",
-    },
-    {
-      id: 6,
-      day: "Saturday",
-      time: "9:00 AM - 3:00 PM",
-    },
-  ];
-
-  return (
-    <>
-      <footer className={"container"}>
-        <hr />
-        <div className="content">
-          <div>
-            <img src="/logo.png" alt="logo" className="logo-img"/>
-          </div>
-          <div>
-            <h4>Quick Links</h4>
-            <ul>
-              <Link to={"/"}>Home</Link>
-              <Link to={"/appointment"}>Appointment</Link>
-              <Link to={"/about"}>About</Link>
-            </ul>
-          </div>
-          <div>
-            <h4>Hours</h4>
-            <ul>
-              {hours.map((element) => (
-                <li key={element.id}>
-                  <span>{element.day}</span>
-                  <span>{element.time}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div>
-            <h4>Contact</h4>
-            <div>
-              <FaPhone />
-              <span>999-999-9999</span>
-            </div>
-            <div>
-              <MdEmail />
-              <span>zeelab@gmail.com</span>
-            </div>
-            <div>
-              <FaLocationArrow />
-              <span>Karachi, Pakistan</span>
-            </div>
-          </div>
+const Footer = () => (
+  <footer className="site-footer">
+    <div className="wrap">
+      <div className="footer-grid">
+        <div>
+          <Logo light />
+          <p>Book a doctor in Karachi and skip the waiting room. Open every day, 9 AM to 5 PM.</p>
         </div>
-      </footer>
-    </>
-  );
-};
+        <div>
+          <h2>Patients</h2>
+          <ul>
+            <li><Link to="/appointment">Book an appointment</Link></li>
+            <li><Link to="/register">Create an account</Link></li>
+            <li><Link to="/login">Log in</Link></li>
+            <li><Link to="/about">About ShifaCare</Link></li>
+          </ul>
+        </div>
+        <div>
+          <h2>Departments</h2>
+          <ul>
+            {DEPARTMENTS.slice(0, 5).map((name) => (
+              <li key={name}>
+                <Link to={`/appointment?department=${encodeURIComponent(name)}`}>{name}</Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <p className="footer-base">
+        ShifaCare is a portfolio project by{" "}
+        <a href="https://github.com/Yaqoob-Samoon">Yaqoob Samoon</a>. The hospital is fictional.
+      </p>
+    </div>
+  </footer>
+);
 
 export default Footer;

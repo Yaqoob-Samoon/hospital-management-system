@@ -1,23 +1,26 @@
-# ZeeCare: Hospital Management System
+# ShifaCare: Hospital Management System
 
-A MERN app with a website where patients book appointments, and a staff dashboard for admins and doctors.
+A MERN app for a fictional hospital in Karachi: a website where patients book appointments, and a staff dashboard for admins and doctors.
 
-I started from a MERN tutorial project and then extended it. My additions are listed below.
+I started from a MERN tutorial project (ZeeCare), then rebuilt the design and added my own features. My changes are listed below.
 
 ## What I added
 
+- **New design and identity.** New name, logo and colour palette, every page redesigned, all tutorial images and placeholder text removed. Works on phones.
+- **"Open today" board.** The home page shows real doctors and their next free slots from the booking API. Clicking a time opens the booking form with everything filled in.
+- **Easier booking.** The form fills in the logged-in patient's details and shows a live summary of the appointment.
 - **Time slots that can't be double-booked.** Patients pick a free 30-minute slot. A unique partial index in MongoDB rejects a second booking for the same doctor and time, even if two patients click at the same moment. Rejecting an appointment frees its slot.
 - **Doctor portal.** Doctors log in to see only their own accepted appointments, split into today, upcoming and past, and mark visits as completed.
 - **Real dashboard numbers** in place of hard-coded ones.
 - **Security fixes.** Public sign-up can only create patients, and the public doctor list no longer exposes NIC, phone or email.
 
-| Booking a time slot | Doctor portal |
+| Home page | Booking a time slot |
 | --- | --- |
-| ![Appointment form with free time slots](docs/booking.png) | ![Doctor portal showing today's patients](docs/doctor-portal.png) |
+| ![Home page with the Open today board](docs/home.png) | ![Appointment form with free time slots](docs/booking.png) |
 
-| Patient website | Admin dashboard |
+| Admin dashboard | Doctor portal |
 | --- | --- |
-| ![Patient website home page](docs/patient-site.png) | ![Admin dashboard with appointments](docs/admin-dashboard.png) |
+| ![Admin dashboard with appointments](docs/admin-dashboard.png) | ![Doctor portal showing today's patients](docs/doctor-portal.png) |
 
 Screenshots use sample data.
 
@@ -42,7 +45,7 @@ Screenshots use sample data.
 
 ## Tech stack
 
-React, Vite, Axios · Node.js, Express · MongoDB, Mongoose · Cloudinary
+React, Vite, Axios, React Router · Node.js, Express · MongoDB, Mongoose · Cloudinary
 
 ## Run it
 

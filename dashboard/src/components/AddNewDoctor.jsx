@@ -1,175 +1,102 @@
 import React, { useContext, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { toast } from "react-toastify";
 import { Context } from "../main";
-import axios from "axios";
+import { API, DEPARTMENTS, errorText } from "../api";
+
+const EMPTY = { firstName: "", lastName: "", email: "", phone: "", nic: "", dob: "", gender: "", password: "", doctorDepartment: "" };
 
 const AddNewDoctor = () => {
-  const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const { isAuthenticated } = useContext(Context);
+  const [form, setForm] = useState(EMPTY);
+  const [photo, setPhoto] = useState(null);
+  const [preview, setPreview] = useState("");
+  const [sending, setSending] = useState(false);
+  const navigate = useNavigate();
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [nic, setNic] = useState("");
-  const [dob, setDob] = useState("");
-  const [gender, setGender] = useState("");
-  const [password, setPassword] = useState("");
-  const [doctorDepartment, setDoctorDepartment] = useState("");
-  const [docAvatar, setDocAvatar] = useState("");
-  const [docAvatarPreview, setDocAvatarPreview] = useState("");
-
-  const navigateTo = useNavigate();
-
-  const departmentsArray = [
-    "Pediatrics",
-    "Orthopedics",
-    "Cardiology",
-    "Neurology",
-    "Oncology",
-    "Radiology",
-    "Physical Therapy",
-    "Dermatology",
-    "ENT",
-  ];
-
-  const handleAvatar = (e) => {
+  const handlePhoto = (e) => {
     const file = e.target.files[0];
-    const reader = new FileReader();
-    reader.readAsDataURL(file);
-    reader.onload = () => {
-      setDocAvatarPreview(reader.result);
-      setDocAvatar(file);
-    };
+    if (!file) return;
+    setPhoto(file);
+    setPreview(URL.createObjectURL(file));
   };
 
-  const handleAddNewDoctor = async (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    if (!photo) {
+      toast.error("Add a photo of the doctor. Patients see it when booking.");
+      return;
+    }
+    setSending(true);
     try {
-      const formData = new FormData();
-      formData.append("firstName", firstName);
-      formData.append("lastName", lastName);
-      formData.append("email", email);
-      formData.append("phone", phone);
-      formData.append("password", password);
-      formData.append("nic", nic);
-      formData.append("dob", dob);
-      formData.append("gender", gender);
-      formData.append("doctorDepartment", doctorDepartment);
-      formData.append("docAvatar", docAvatar);
-      await axios
-        .post("http://localhost:4000/api/v1/user/doctor/addnew", formData, {
-          withCredentials: true,
-          headers: { "Content-Type": "multipart/form-data" },
-        })
-        .then((res) => {
-          toast.success(res.data.message);
-          setIsAuthenticated(true);
-          navigateTo("/");
-          setFirstName("");
-          setLastName("");
-          setEmail("");
-          setPhone("");
-          setNic("");
-          setDob("");
-          setGender("");
-          setPassword("");
-        });
+      const data = new FormData();
+      Object.entries(form).forEach(([key, value]) => data.append(key, value));
+      data.append("docAvatar", photo);
+      await axios.post(`${API}/user/doctor/addnew`, data, { withCredentials: true });
+      toast.success(`Dr. ${form.lastName} added. They can log in with Doctor selected.`);
+      navigate("/doctors");
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(errorText(error));
+    } finally {
+      setSending(false);
     }
   };
 
-  if (!isAuthenticated) {
-    return <Navigate to={"/login"} />;
-  }
+  if (!isAuthenticated) return <Navigate to="/login" />;
+
   return (
     <section className="page">
-      <section className="container add-doctor-form">
-        <img src="/logo.png" alt="logo" className="logo"/>
-        <h1 className="form-title">REGISTER A NEW DOCTOR</h1>
-        <form onSubmit={handleAddNewDoctor}>
-          <div className="first-wrapper">
-            <div>
-              <img
-                src={
-                  docAvatarPreview ? `${docAvatarPreview}` : "/docHolder.jpg"
-                }
-                alt="Doctor Avatar"
-              />
-              <input type="file" onChange={handleAvatar} />
-            </div>
-            <div>
-              <input
-                type="text"
-                placeholder="First Name"
-                value={firstName}
-                onChange={(e) => setFirstName(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Last Name"
-                value={lastName}
-                onChange={(e) => setLastName(e.target.value)}
-              />
-              <input
-                type="text"
-                placeholder="Email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-              />
-              <input
-                type="number"
-                placeholder="Mobile Number"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-              <input
-                type="number"
-                placeholder="NIC"
-                value={nic}
-                onChange={(e) => setNic(e.target.value)}
-              />
-              <input
-                type={"date"}
-                placeholder="Date of Birth"
-                value={dob}
-                onChange={(e) => setDob(e.target.value)}
-              />
-              <select
-                value={gender}
-                onChange={(e) => setGender(e.target.value)}
-              >
-                <option value="">Select Gender</option>
-                <option value="Male">Male</option>
-                <option value="Female">Female</option>
+      <div className="page-title">
+        <div>
+          <h1>Add a doctor</h1>
+          <p>Patients can book them as soon as they're added.</p>
+        </div>
+      </div>
+      <div className="panel panel-pad form-panel">
+        <form onSubmit={handleSubmit}>
+          <div className="photo-pick">
+            {preview ? (
+              <img className="avatar" src={preview} alt="Chosen photo" />
+            ) : (
+              <span className="avatar avatar-initials" aria-hidden="true">Dr</span>
+            )}
+            <label className="field">
+              <span>Photo</span>
+              <input type="file" accept="image/png,image/jpeg,image/webp" onChange={handlePhoto} />
+              <small>PNG, JPG or WebP</small>
+            </label>
+          </div>
+          <label className="field">
+            <span>Department</span>
+            <select value={form.doctorDepartment} onChange={set("doctorDepartment")} required>
+              <option value="">Choose a department</option>
+              {DEPARTMENTS.map((name) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <div className="grid-2">
+            <label className="field"><span>First name</span><input value={form.firstName} onChange={set("firstName")} minLength={3} required /></label>
+            <label className="field"><span>Last name</span><input value={form.lastName} onChange={set("lastName")} minLength={3} required /></label>
+            <label className="field"><span>Email</span><input type="email" value={form.email} onChange={set("email")} required /></label>
+            <label className="field"><span>Mobile number</span><input type="tel" inputMode="numeric" pattern="[0-9]{11}" value={form.phone} onChange={set("phone")} required /><small>11 digits</small></label>
+            <label className="field"><span>CNIC</span><input inputMode="numeric" pattern="[0-9]{13}" value={form.nic} onChange={set("nic")} required /><small>13 digits, no dashes</small></label>
+            <label className="field"><span>Date of birth</span><input type="date" value={form.dob} onChange={set("dob")} required /></label>
+            <label className="field">
+              <span>Gender</span>
+              <select value={form.gender} onChange={set("gender")} required>
+                <option value="">Choose</option>
+                <option>Male</option>
+                <option>Female</option>
               </select>
-              <input
-                type="password"
-                placeholder="Password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-              />
-              <select
-                value={doctorDepartment}
-                onChange={(e) => {
-                  setDoctorDepartment(e.target.value);
-                }}
-              >
-                <option value="">Select Department</option>
-                {departmentsArray.map((depart, index) => {
-                  return (
-                    <option value={depart} key={index}>
-                      {depart}
-                    </option>
-                  );
-                })}
-              </select>
-              <button type="submit">Register New Doctor</button>
-            </div>
+            </label>
+            <label className="field"><span>Password</span><input type="password" value={form.password} onChange={set("password")} minLength={8} required autoComplete="new-password" /><small>At least 8 characters. Share it with them privately.</small></label>
+          </div>
+          <div className="form-actions">
+            <button className="btn btn-primary" disabled={sending}>{sending ? "Adding…" : "Add doctor"}</button>
           </div>
         </form>
-      </section>
+      </div>
     </section>
   );
 };
