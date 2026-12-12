@@ -4,6 +4,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { Context } from "../main";
 import { API, errorText } from "../api";
+import Photo from "../components/Photo";
 
 const EMPTY = { firstName: "", lastName: "", email: "", phone: "", nic: "", dob: "", gender: "", password: "" };
 
@@ -34,6 +35,8 @@ const Register = () => {
 
   return (
     <div className="auth">
+      <div className="auth-split">
+      <Photo name="care.jpg" alt="A ShifaCare nurse holding a patient's hands" className="auth-photo" hideIfMissing />
       <div className="auth-panel">
         <h1>Create your account</h1>
         <p>You'll use it to book and see your appointments.</p>
@@ -58,6 +61,7 @@ const Register = () => {
           <button className="btn btn-primary" disabled={sending}>{sending ? "Creating account…" : "Create account"}</button>
         </form>
         <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+      </div>
       </div>
     </div>
   );
