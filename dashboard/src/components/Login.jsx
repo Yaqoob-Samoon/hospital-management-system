@@ -1,89 +1,65 @@
 import React, { useContext, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
+import axios from "axios";
 import { toast } from "react-toastify";
 import { Context } from "../main";
-import axios from "axios";
+import { API, errorText } from "../api";
+import Logo from "./Logo";
 
 const Login = () => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [confirmPassword, setConfirmPassword] = useState("");
-
   const [role, setRole] = useState("Admin");
-
+  const [sending, setSending] = useState(false);
   const { isAuthenticated, setIsAuthenticated, setAdmin } = useContext(Context);
-
-  const navigateTo = useNavigate();
+  const navigate = useNavigate();
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    setSending(true);
     try {
-      await axios
-        .post(
-          "http://localhost:4000/api/v1/user/login",
-          { email, password, confirmPassword, role },
-          {
-            withCredentials: true,
-            headers: { "Content-Type": "application/json" },
-          }
-        )
-        .then((res) => {
-          toast.success(res.data.message);
-          setAdmin(res.data.user);
-          setIsAuthenticated(true);
-          navigateTo("/");
-          setEmail("");
-          setPassword("");
-          setConfirmPassword("");
-        });
+      const { data } = await axios.post(`${API}/user/login`, { email, password, role }, { withCredentials: true });
+      toast.success(`Welcome, ${data.user.firstName}.`);
+      setAdmin(data.user);
+      setIsAuthenticated(true);
+      navigate("/");
     } catch (error) {
-      toast.error(error.response?.data?.message || "Something went wrong");
+      toast.error(errorText(error));
+    } finally {
+      setSending(false);
     }
   };
 
-  if (isAuthenticated) {
-    return <Navigate to={"/"} />;
-  }
+  if (isAuthenticated) return <Navigate to="/" />;
 
   return (
-    <>
-      <section className="container form-component">
-        <img src="/logo.png" alt="logo" className="logo" />
-        <h1 className="form-title">WELCOME TO ZEECARE</h1>
-        <p>For Hospital Staff Only</p>
+    <div className="login">
+      <div className="login-side">
+        <Logo light />
+        <div>
+          <h1>Staff dashboard</h1>
+          <p>Admins approve bookings and manage doctors. Doctors see their own schedule.</p>
+        </div>
+        <p>Patients book on the ShifaCare website, not here.</p>
+      </div>
+      <div className="login-main">
         <form onSubmit={handleLogin}>
-          <select
-            aria-label="Log in as"
-            value={role}
-            onChange={(e) => setRole(e.target.value)}
-          >
-            <option value="Admin">Admin</option>
-            <option value="Doctor">Doctor</option>
-          </select>
-          <input
-            type="text"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-          />
-          <input
-            type="password"
-            placeholder="Confirm Password"
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-          />
-          <div style={{ justifyContent: "center", alignItems: "center" }}>
-            <button type="submit">Login</button>
-          </div>
+          <h2>Log in</h2>
+          <fieldset className="role-switch">
+            <legend className="visually-hidden">I am</legend>
+            {["Admin", "Doctor"].map((r) => (
+              <label key={r}>
+                <input type="radio" name="role" value={r} checked={role === r} onChange={() => setRole(r)} />
+                {r}
+              </label>
+            ))}
+          </fieldset>
+          <label className="field"><span>Email</span><input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email" /></label>
+          <label className="field"><span>Password</span><input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></label>
+          <button className="btn btn-primary" disabled={sending}>{sending ? "Logging in…" : `Log in as ${role.toLowerCase()}`}</button>
         </form>
-      </section>
-    </>
+      </div>
+    </div>
   );
 };
 

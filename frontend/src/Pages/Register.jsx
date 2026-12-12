@@ -1,143 +1,64 @@
+import React, { useContext, useState } from "react";
+import { Link, Navigate, useNavigate } from "react-router-dom";
 import axios from "axios";
-import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { toast } from "react-toastify";
+import { Context } from "../main";
+import { API, errorText } from "../api";
+
+const EMPTY = { firstName: "", lastName: "", email: "", phone: "", nic: "", dob: "", gender: "", password: "" };
 
 const Register = () => {
-  const [firstName, setFirstName] = useState("");
-  const [lastName, setLastName] = useState("");
-  const [email, setEmail] = useState("");
-  const [phone, setPhone] = useState("");
-  const [nic, setNic] = useState("");
-  const [dob, setDob] = useState("");
-  const [gender, setGender] = useState("");
-  const [password, setPassword] = useState("");
-
+  const { isAuthenticated, setIsAuthenticated } = useContext(Context);
+  const [form, setForm] = useState(EMPTY);
+  const [sending, setSending] = useState(false);
   const navigate = useNavigate();
+  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    setSending(true);
     try {
-      const response = await axios.post(
-        "http://localhost:4000/api/v1/user/patient/register",
-        {
-          firstName,
-          lastName,
-          email,
-          phone,
-          nic,
-          dob,
-          gender,
-          password,
-          role: "Patient", // Hardcoded to satisfy the backend requirement
-        },
-        {
-          withCredentials: true,
-          headers: { "Content-Type": "application/json" },
-        }
-      );
-      
-      // Handle success (you can replace this with react-toastify if you use it)
-      console.log(response.data);
-      alert("Registration Successful!");
-      navigate("/login");
-      
+      // Signing up also logs the patient in
+      await axios.post(`${API}/user/patient/register`, form, { withCredentials: true });
+      toast.success("Account created. You can book now.");
+      setIsAuthenticated(true);
+      navigate("/appointment");
     } catch (error) {
-      // Handle error display
-      console.error(error);
-      alert(error.response?.data?.message || "An error occurred during registration.");
+      toast.error(errorText(error));
+    } finally {
+      setSending(false);
     }
   };
 
+  if (isAuthenticated) return <Navigate to="/appointment" />;
+
   return (
-    <div className="container form-component register-form">
-      <h2>Sign Up</h2>
-      <p>Please Sign Up To Continue</p>
-      
-      <form onSubmit={handleRegister}>
-        <div>
-          <input
-            type="text"
-            placeholder="First Name"
-            value={firstName}
-            onChange={(e) => setFirstName(e.target.value)}
-            required
-          />
-          <input
-            type="text"
-            placeholder="Last Name"
-            value={lastName}
-            onChange={(e) => setLastName(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <input
-            type="email"
-            placeholder="Email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-          />
-          <input
-            type="number"
-            placeholder="Phone Number"
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <input
-            type="number"
-            placeholder="NIC"
-            value={nic}
-            onChange={(e) => setNic(e.target.value)}
-            required
-          />
-          <input
-            type="date"
-            placeholder="Date of Birth"
-            value={dob}
-            onChange={(e) => setDob(e.target.value)}
-            required
-          />
-        </div>
-        <div>
-          <select value={gender} onChange={(e) => setGender(e.target.value)} required>
-            <option value="">Select Gender</option>
-            <option value="Male">Male</option>
-            <option value="Female">Female</option>
-            <option value="Other">Other</option>
-          </select>
-          <input
-            type="password"
-            placeholder="Password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-          />
-        </div>
-        
-        <div
-          style={{
-            gap: "10px",
-            justifyContent: "flex-end",
-            flexDirection: "row",
-          }}
-        >
-          <p style={{ marginBottom: 0 }}>Already Registered?</p>
-          <Link
-            to={"/login"}
-            style={{ textDecoration: "none", alignItems: "center" }}
-          >
-            Login Now
-          </Link>
-        </div>
-        
-        <div style={{ justifyContent: "center", alignItems: "center" }}>
-          <button type="submit">Register</button>
-        </div>
-      </form>
+    <div className="auth">
+      <div className="auth-panel">
+        <h1>Create your account</h1>
+        <p>You'll use it to book and see your appointments.</p>
+        <form onSubmit={handleRegister}>
+          <div className="grid-2">
+            <label className="field"><span>First name</span><input value={form.firstName} onChange={set("firstName")} minLength={3} required autoComplete="given-name" /></label>
+            <label className="field"><span>Last name</span><input value={form.lastName} onChange={set("lastName")} minLength={3} required autoComplete="family-name" /></label>
+            <label className="field"><span>Email</span><input type="email" value={form.email} onChange={set("email")} required autoComplete="email" /></label>
+            <label className="field"><span>Mobile number</span><input type="tel" inputMode="numeric" pattern="[0-9]{11}" placeholder="03001234567" value={form.phone} onChange={set("phone")} required autoComplete="tel" /><small>11 digits</small></label>
+            <label className="field"><span>CNIC</span><input inputMode="numeric" pattern="[0-9]{13}" value={form.nic} onChange={set("nic")} required /><small>13 digits, no dashes</small></label>
+            <label className="field"><span>Date of birth</span><input type="date" value={form.dob} onChange={set("dob")} required /></label>
+            <label className="field">
+              <span>Gender</span>
+              <select value={form.gender} onChange={set("gender")} required>
+                <option value="">Choose</option>
+                <option>Male</option>
+                <option>Female</option>
+              </select>
+            </label>
+            <label className="field"><span>Password</span><input type="password" value={form.password} onChange={set("password")} minLength={8} required autoComplete="new-password" /><small>At least 8 characters</small></label>
+          </div>
+          <button className="btn btn-primary" disabled={sending}>{sending ? "Creating account…" : "Create account"}</button>
+        </form>
+        <p className="auth-switch">Already have an account? <Link to="/login">Log in</Link></p>
+      </div>
     </div>
   );
 };
