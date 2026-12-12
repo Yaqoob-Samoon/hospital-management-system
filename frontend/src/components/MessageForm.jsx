@@ -3,6 +3,7 @@ import axios from "axios";
 import { toast } from "react-toastify";
 import { API, errorText } from "../api";
 import Hours from "./Hours";
+import Photo from "./Photo";
 
 const EMPTY = { firstName: "", lastName: "", email: "", phone: "", message: "" };
 
@@ -34,6 +35,7 @@ const MessageForm = () => {
             <p>Send the front desk a message and they'll reply by email.</p>
           </div>
           <Hours />
+          <Photo name="reception.jpg" alt="The ShifaCare front desk" className="contact-photo" hideIfMissing />
         </div>
         <form className="stack" onSubmit={handleSubmit}>
           <div className="grid-2">
