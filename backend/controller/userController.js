@@ -4,6 +4,7 @@ import ErrorHandler from "../middlewares/errorMiddleware.js";
 import { User } from "../models/userSchema.js";
 import { generateToken } from "../utils/jwtToken.js";
 import cloudinary from "cloudinary";
+import { cookieOptions } from "../utils/cookieOptions.js";
 export const patientRegister = catchAsyncErrors(async (req, res, next) => {
   const {
     firstName,
@@ -231,10 +232,7 @@ export const addNewAdmin = catchAsyncErrors(async (req, res, next) => {
 export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
   res
     .status(200)
-    .cookie("adminToken", "", {
-      httpOnly: true,
-      expires: new Date(Date.now()),
-    })
+    .cookie("adminToken", "", cookieOptions(new Date(Date.now())))
     .json({
       success: true,
       message: "Admin Logged Out Successfully.",
@@ -245,10 +243,7 @@ export const logoutAdmin = catchAsyncErrors(async (req, res, next) => {
 export const logoutDoctor = catchAsyncErrors(async (req, res, next) => {
   res
     .status(200)
-    .cookie("doctorToken", "", {
-      httpOnly: true,
-      expires: new Date(Date.now()),
-    })
+    .cookie("doctorToken", "", cookieOptions(new Date(Date.now())))
     .json({
       success: true,
       message: "Doctor Logged Out Successfully.",
@@ -259,10 +254,7 @@ export const logoutDoctor = catchAsyncErrors(async (req, res, next) => {
 export const logoutPatient = catchAsyncErrors(async (req, res, next) => {
   res
     .status(200)
-    .cookie("patientToken", "", {
-      httpOnly: true,
-      expires: new Date(Date.now()),
-    })
+    .cookie("patientToken", "", cookieOptions(new Date(Date.now())))
     .json({
       success: true,
       message: "Patient Logged Out Successfully.",

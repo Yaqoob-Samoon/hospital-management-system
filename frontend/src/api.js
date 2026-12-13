@@ -1,5 +1,9 @@
-// One place for the API address. Set VITE_API_URL in a .env file to change it.
-export const API = import.meta.env.VITE_API_URL || "http://localhost:4000/api/v1";
+// One place for the API address.
+// Local: the backend on port 4000. Live: "/api/v1" on the same site,
+// which vercel.json forwards to the Render backend.
+export const API =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? "/api/v1" : "http://localhost:4000/api/v1");
 
 export const DEPARTMENTS = [
   "Pediatrics",
