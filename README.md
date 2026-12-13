@@ -2,6 +2,10 @@
 
 A MERN app for a fictional hospital in Karachi: a website where patients book appointments, and a staff dashboard for admins and doctors.
 
+**Live:** [patient website](https://shifacare-gray.vercel.app) · [staff dashboard](https://shifacare-staff.vercel.app) · API on Render
+
+> The API runs on Render's free plan, which sleeps when nobody uses it. If the first page takes up to a minute to load, that's the server waking up.
+
 I started from a MERN tutorial project (ZeeCare), then rebuilt the design and added my own features. My changes are listed below.
 
 ## What I added
