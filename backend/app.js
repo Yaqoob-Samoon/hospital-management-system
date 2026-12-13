@@ -12,8 +12,11 @@ import appointmentRouter from "./router/appointmentRouter.js";
 const app = express();
 config({ path:"./config/config.env" });
 
+// Render sits in front of the app as a proxy
+app.set("trust proxy", 1);
+
 app.use(cors({
-    origin: [process.env.FRONTEND_URL,process.env.DASHBOARD_URL],
+    origin: [process.env.FRONTEND_URL, process.env.DASHBOARD_URL].filter(Boolean),
     methods: ["GET" , "POST", "PUT", "DELETE"],
     credentials: true,
 }));
@@ -28,6 +31,9 @@ app.use(
         tempFileDir: "/tmp/", 
 })
 );
+// health check, used by Render and handy for waking the free server
+app.get(["/", "/api/v1/health"], (req, res) => res.json({ ok: true, service: "ShifaCare API" }));
+
 app.use("/api/v1/message" , messageRouter);
 app.use("/api/v1/user" , userRouter);
 app.use("/api/v1/appointment", appointmentRouter);

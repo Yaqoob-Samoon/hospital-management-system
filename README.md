@@ -76,6 +76,15 @@ npm run dev
 
 To make the first admin, register on the patient website, then change that user's `role` to `Admin` in MongoDB.
 
+## Deploy
+
+- **Backend** on Render as a Node web service: root directory `backend`, build `npm install`, start `npm start`. Set the variables from `config/config.env.example` plus `NODE_ENV=production`.
+- **Patient site** and **staff dashboard** on Vercel as two projects (root directories `frontend` and `dashboard`, Vite preset).
+
+Each Vercel site forwards `/api/*` to the Render backend (see `vercel.json`), so the browser sees the API on the same domain. That keeps the login cookie first-party, which works in every browser, including Safari, which blocks third-party cookies.
+
+The free Render plan sleeps after 15 minutes without traffic, so the first request after a break can take about a minute.
+
 ## Main API routes
 
 Base URL: `/api/v1`
